@@ -6,6 +6,7 @@ from house_manager.house_bills.views import (
     HouseMonthlyBillEditView, HouseOtherBillCreateView,
     CurrentHouseOtherBillDetailView, HouseOtherBillEditView,
     ReportMonthlyBillView, ReportOtherBillView,
+    ReportMonthlyBillExportView, ReportOtherBillExportView,
     HouseFixedMonthlyBillView, HouseMonthlyBillRevertView,
     HouseOtherBillRevertView
 )
@@ -22,5 +23,7 @@ urlpatterns = (
     path("other/<int:pk>/edit/", HouseOtherBillEditView.as_view(), name="edit_other_house_bills"),
     path("other/<int:pk>/revert/", HouseOtherBillRevertView.as_view(), name="revert_other_house_bills"),
     path("reports/monthly/", ReportMonthlyBillView.as_view(), name="reports_bills"),
+    path("reports/monthly/export/", ReportMonthlyBillExportView.as_view(), name="export_reports_bills"),
     path("reports/other/", ReportOtherBillView.as_view(), name="reports_other_bills"),
+    path("reports/other/export/", ReportOtherBillExportView.as_view(), name="export_reports_other_bills"),
 )

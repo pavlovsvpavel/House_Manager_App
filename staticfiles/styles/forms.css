@@ -344,6 +344,7 @@
 
 .action-buttons-reports {
     display: flex;
+    flex-wrap: wrap;
     gap: 1em;
     padding-top: 0.5em;
 }

@@ -1,0 +1,19 @@
+{% load i18n %}
+<fieldset class="chip-group chip-group--status">
+    <legend class="chip-group__legend">{% trans "Status" %}</legend>
+    <label class="chip">
+        <input type="radio" name="is_paid" value=""
+               {% if not selected_is_paid %}checked{% endif %}>
+        <span>{% trans "All" %}</span>
+    </label>
+    <label class="chip">
+        <input type="radio" name="is_paid" value="False"
+               {% if selected_is_paid == "False" %}checked{% endif %}>
+        <span>{% trans "Unpaid" %}</span>
+    </label>
+    <label class="chip">
+        <input type="radio" name="is_paid" value="True"
+               {% if selected_is_paid == "True" %}checked{% endif %}>
+        <span>{% trans "Paid" context "filter chips: plural, next to Неплатени/Всички" %}</span>
+    </label>
+</fieldset>

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 15:42+0000\n"
+"POT-Creation-Date: 2026-12-06 08:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Pavel Pavlov\n"
 "Language-Team: Pavel Pavlov\n"
@@ -106,7 +106,10 @@ msgstr "Маркирайте тази опция, ако този апартам
 msgid "Mark this option, if this apartment is permanently inhabitable"
 msgstr "Маркирайте тази опция, ако този апартамент е постоянно обитаем"
 
-#: house_manager/clients/models.py:27 templates/clients/details_client.html:16
+#: house_manager/clients/models.py:27
+#: house_manager/house_bills/helpers/report_export.py:119
+#: house_manager/house_bills/helpers/report_export.py:182
+#: templates/clients/details_client.html:16
 #: templates/houses/partials/clients_results.html:38
 #: templates/partials/reports/reports_clients_data.html:4
 #: templates/partials/reports/reports_clients_data_other_bills.html:3
@@ -122,6 +125,8 @@ msgid "Floor"
 msgstr "Етаж"
 
 #: house_manager/clients/models.py:40
+#: house_manager/house_bills/helpers/report_export.py:120
+#: house_manager/house_bills/helpers/report_export.py:183
 #: templates/client_bills/partials/monthly_bill_details.html:9
 #: templates/client_bills/partials/other_bill_details.html:8
 #: templates/clients/details_client.html:24
@@ -221,6 +226,8 @@ msgid "Month"
 msgstr "Месец"
 
 #: house_manager/common/mixins.py:93 house_manager/common/mixins.py:256
+#: house_manager/house_bills/helpers/report_export.py:113
+#: house_manager/house_bills/helpers/report_export.py:164
 #: templates/common/reports_bills.html:25
 #: templates/house_bills/partials/monthly_bill_row.html:11
 #: templates/house_bills/partials/other_bill_row.html:11
@@ -310,6 +317,9 @@ msgid "Total EUR"
 msgstr "Общо сума"
 
 #: house_manager/common/mixins.py:220 house_manager/common/mixins.py:278
+#: house_manager/house_bills/helpers/report_export.py:124
+#: house_manager/house_bills/helpers/report_export.py:185
+#: house_manager/house_bills/helpers/report_export.py:217
 #: templates/client_bills/partials/monthly_bill_details.html:7
 #: templates/client_bills/partials/other_bill_details.html:6
 #: templates/common/reports_other_bills.html:53
@@ -326,6 +336,8 @@ msgid "Paid"
 msgstr "Платена"
 
 #: house_manager/common/mixins.py:262
+#: house_manager/house_bills/helpers/report_export.py:176
+#: house_manager/house_bills/helpers/report_export.py:217
 #: templates/client_bills/partials/other_bill_details.html:15
 #: templates/common/reports_other_bills.html:48
 #: templates/common/reports_other_bills.html:61
@@ -363,6 +375,128 @@ msgstr "Телефонният номер трябва да бъде точно 
 msgid "Amount"
 msgstr "Сума"
 
+#: house_manager/house_bills/helpers/report_export.py:29
+#: templates/client_bills/partials/monthly_bill_details.html:7
+#: templates/client_bills/partials/other_bill_details.html:6
+#: templates/house_bills/partials/monthly_bill_details.html:6
+#: templates/house_bills/partials/other_bill_details.html:6
+#: templates/partials/bills_summary.html:6
+#: templates/partials/filter_buttons.html:22
+#: templates/partials/reports/status_picker.html:12
+msgid "Unpaid"
+msgstr "Неплатени"
+
+#: house_manager/house_bills/helpers/report_export.py:30
+#: templates/houses/house_clients_list.html:44
+#: templates/partials/filter_buttons.html:21
+#: templates/partials/filter_buttons.html:33
+#: templates/partials/filter_buttons.html:46
+#: templates/partials/reports/status_picker.html:7
+msgid "All"
+msgstr "Всички"
+
+#: house_manager/house_bills/helpers/report_export.py:34
+#: templates/accounts/delete_profile.html:12
+#: templates/clients/delete_client.html:12
+#: templates/common/reports_other_bills.html:66
+#: templates/houses/delete_house.html:12
+#: templates/partials/reports/reports_clients_data.html:20
+#: templates/partials/reports/reports_clients_data_other_bills.html:17
+msgid "Yes"
+msgstr "Да"
+
+#: house_manager/house_bills/helpers/report_export.py:34
+#: templates/accounts/delete_profile.html:13
+#: templates/clients/delete_client.html:13
+#: templates/common/reports_other_bills.html:66
+#: templates/houses/delete_house.html:13
+#: templates/partials/reports/reports_clients_data.html:20
+#: templates/partials/reports/reports_clients_data_other_bills.html:17
+msgid "No"
+msgstr "Не"
+
+#: house_manager/house_bills/helpers/report_export.py:108
+#: templates/common/reports_bills.html:12
+#: templates/houses/details_house.html:34
+msgid "Monthly bills - reports"
+msgstr "Месечни сметки - справки"
+
+#: house_manager/house_bills/helpers/report_export.py:111
+#: house_manager/house_bills/helpers/report_export.py:162
+#: templates/common/dashboard.html:29
+msgid "House"
+msgstr "Обект"
+
+#: house_manager/house_bills/helpers/report_export.py:112
+#: house_manager/house_bills/helpers/report_export.py:163
+#: templates/partials/reports/month_picker.html:3
+msgid "Months"
+msgstr "Месеци"
+
+#: house_manager/house_bills/helpers/report_export.py:114
+#: house_manager/house_bills/helpers/report_export.py:165
+#: templates/partials/filter_buttons.html:18
+#: templates/partials/reports/status_picker.html:3
+msgid "Status"
+msgstr "Статус"
+
+#: house_manager/house_bills/helpers/report_export.py:121
+#: templates/client_bills/partials/monthly_bill_details.html:27
+#: templates/partials/reports/reports_clients_data.html:6
+#: templates/partials/reports/table_headers.html:6
+msgid "Unpaid bills, €"
+msgstr "Неплатени сметки, €"
+
+#: house_manager/house_bills/helpers/report_export.py:122
+#: templates/partials/reports/reports_clients_data.html:7
+#: templates/partials/reports/table_headers.html:7
+msgid "Monthly bill, €"
+msgstr "Месечна сметка, €"
+
+#: house_manager/house_bills/helpers/report_export.py:123
+#: house_manager/house_bills/helpers/report_export.py:184
+#: house_manager/house_bills/helpers/report_export.py:217
+#: templates/client_bills/partials/monthly_bill_details.html:28
+#: templates/client_bills/partials/other_bill_details.html:16
+#: templates/common/reports_other_bills.html:49
+#: templates/common/reports_other_bills.html:62
+#: templates/house_bills/partials/monthly_bill_row.html:19
+#: templates/house_bills/partials/other_bill_row.html:23
+#: templates/partials/details_client_bills.html:11
+#: templates/partials/reports/reports_clients_data.html:8
+#: templates/partials/reports/reports_clients_data_other_bills.html:5
+#: templates/partials/reports/table_headers.html:8
+#: templates/partials/reports/table_headers_other_bills.html:6
+msgid "Total, €"
+msgstr "Общо сума, €"
+
+#: house_manager/house_bills/helpers/report_export.py:144
+#: house_manager/house_bills/helpers/report_export.py:206
+#: house_manager/house_bills/helpers/report_export.py:228
+#: templates/common/reports_bills.html:64
+#: templates/common/reports_other_bills.html:77
+#: templates/common/reports_other_bills.html:85
+#: templates/partials/reports/filtered_other_bill_type_multi.html:21
+#: templates/partials/reports/filtered_other_bill_type_single.html:17
+msgid "Total"
+msgstr "Общо сума"
+
+#: house_manager/house_bills/helpers/report_export.py:166
+#: house_manager/house_bills/models.py:57
+#: templates/house_bills/partials/other_bill_details.html:16
+#: templates/house_bills/partials/other_bill_row.html:19
+#: templates/partials/reports/filtered_other_bill_type_multi.html:17
+#: templates/partials/reports/filtered_other_bill_type_single.html:13
+#: templates/partials/reports/reports_other_bills_search_fields.html:16
+msgid "Type of bill"
+msgstr "Тип сметка"
+
+#: house_manager/house_bills/helpers/report_export.py:171
+#: templates/common/reports_other_bills.html:12
+#: templates/houses/details_house.html:42
+msgid "Other bills - reports"
+msgstr "Други сметки - справки"
+
 #: house_manager/house_bills/models.py:42
 msgid "Single bill"
 msgstr "Единична сметка"
@@ -371,64 +505,55 @@ msgstr "Единична сметка"
 msgid "Bill for all clients"
 msgstr "Сметка за всички клиенти"
 
-#: house_manager/house_bills/models.py:57
-#: templates/house_bills/partials/other_bill_details.html:16
-#: templates/house_bills/partials/other_bill_row.html:19
-#: templates/partials/reports/filtered_other_bill_type_multi.html:17
-#: templates/partials/reports/filtered_other_bill_type_single.html:13
-#: templates/partials/reports/reports_other_bills_search_fields.html:15
-msgid "Type of bill"
-msgstr "Тип сметка"
-
 #: house_manager/house_bills/models.py:85
 msgid "Bill for all clients with those month and year already exists."
 msgstr "Сметка за всички клиенти с тези месец и година вече съществува."
 
-#: house_manager/house_bills/views.py:83 templates/houses/details_house.html:29
+#: house_manager/house_bills/views.py:87 templates/houses/details_house.html:29
 msgid "Add monthly bill"
 msgstr "Добави месечна сметка"
 
-#: house_manager/house_bills/views.py:97
+#: house_manager/house_bills/views.py:101
 msgid "Monthly bill created successfully."
 msgstr "Месечната сметка е създадена успешно."
 
-#: house_manager/house_bills/views.py:101
-#: house_manager/house_bills/views.py:133
+#: house_manager/house_bills/views.py:105
+#: house_manager/house_bills/views.py:137
 msgid "Bill with those month and year already exists."
 msgstr "Сметка с тези месец и година вече съществува."
 
-#: house_manager/house_bills/views.py:105
+#: house_manager/house_bills/views.py:109
 msgid "Calculation settings are missing."
 msgstr "Изчисления на база апартаменти:"
 
-#: house_manager/house_bills/views.py:113
+#: house_manager/house_bills/views.py:117
 #: templates/houses/details_house.html:37
 msgid "Add other bill"
 msgstr "Добави друга сметка"
 
-#: house_manager/house_bills/views.py:129
+#: house_manager/house_bills/views.py:133
 msgid "Other bill created successfully."
 msgstr "Друга сметка е създадена успешно."
 
-#: house_manager/house_bills/views.py:141
+#: house_manager/house_bills/views.py:145
 msgid "Add Monthly Bill (Per Apartment)"
 msgstr "Добави месечна сметка (на апартамент)"
 
-#: house_manager/house_bills/views.py:151
+#: house_manager/house_bills/views.py:155
 msgid "Client bills for this month and year already exist."
 msgstr "Сметка с тези месец и година вече съществува."
 
-#: house_manager/house_bills/views.py:164
+#: house_manager/house_bills/views.py:168
 #, python-format
 msgid "Successfully created bills for %(count)d apartments."
 msgstr "Успешно създадени сметки за %(count)d апартамента."
 
-#: house_manager/house_bills/views.py:170
+#: house_manager/house_bills/views.py:174
 msgid "An error occurred while creating the bills. Please try again."
 msgstr "Възникна грешка при създаването на сметките. Моля, опитайте отново."
 
-#: house_manager/house_bills/views.py:247
-#: house_manager/house_bills/views.py:403
+#: house_manager/house_bills/views.py:251
+#: house_manager/house_bills/views.py:407
 msgid "Bill not found for current user."
 msgstr "Сметката не е намерена за текущия потребител."
 
@@ -688,24 +813,6 @@ msgstr ""
 msgid "Are you sure you want to delete your profile?"
 msgstr "Сигурни ли сте, че искате да изтриете този профил?"
 
-#: templates/accounts/delete_profile.html:12
-#: templates/clients/delete_client.html:12
-#: templates/common/reports_other_bills.html:66
-#: templates/houses/delete_house.html:12
-#: templates/partials/reports/reports_clients_data.html:20
-#: templates/partials/reports/reports_clients_data_other_bills.html:17
-msgid "Yes"
-msgstr "Да"
-
-#: templates/accounts/delete_profile.html:13
-#: templates/clients/delete_client.html:13
-#: templates/common/reports_other_bills.html:66
-#: templates/houses/delete_house.html:13
-#: templates/partials/reports/reports_clients_data.html:20
-#: templates/partials/reports/reports_clients_data_other_bills.html:17
-msgid "No"
-msgstr "Не"
-
 #: templates/accounts/details_profile.html:16
 msgid "Email"
 msgstr "Имейл"
@@ -774,35 +881,6 @@ msgstr "Сметки"
 #: templates/partials/payment_modal.html:5
 msgid "Bill details"
 msgstr "Сметка - детайли"
-
-#: templates/client_bills/partials/monthly_bill_details.html:7
-#: templates/client_bills/partials/other_bill_details.html:6
-#: templates/house_bills/partials/monthly_bill_details.html:6
-#: templates/house_bills/partials/other_bill_details.html:6
-#: templates/partials/bills_summary.html:6
-#: templates/partials/filter_buttons.html:22
-msgid "Unpaid"
-msgstr "Неплатени"
-
-#: templates/client_bills/partials/monthly_bill_details.html:27
-#: templates/partials/reports/reports_clients_data.html:6
-#: templates/partials/reports/table_headers.html:6
-msgid "Unpaid bills, €"
-msgstr "Неплатени сметки, €"
-
-#: templates/client_bills/partials/monthly_bill_details.html:28
-#: templates/client_bills/partials/other_bill_details.html:16
-#: templates/common/reports_other_bills.html:49
-#: templates/common/reports_other_bills.html:62
-#: templates/house_bills/partials/monthly_bill_row.html:19
-#: templates/house_bills/partials/other_bill_row.html:23
-#: templates/partials/details_client_bills.html:11
-#: templates/partials/reports/reports_clients_data.html:8
-#: templates/partials/reports/reports_clients_data_other_bills.html:5
-#: templates/partials/reports/table_headers.html:8
-#: templates/partials/reports/table_headers_other_bills.html:6
-msgid "Total, €"
-msgstr "Общо сума, €"
 
 #: templates/client_bills/partials/monthly_bill_form.html:13
 #: templates/client_bills/partials/other_bill_form.html:13
@@ -961,10 +1039,6 @@ msgstr "Обекти"
 msgid "Building"
 msgstr "Блок"
 
-#: templates/common/dashboard.html:29
-msgid "House"
-msgstr "Обект"
-
 #: templates/common/dashboard.html:34
 msgid "Balance, €"
 msgstr "Салдо, €"
@@ -1089,27 +1163,9 @@ msgstr ""
 msgid "Reports"
 msgstr "Репорти"
 
-#: templates/common/reports_bills.html:12
-#: templates/houses/details_house.html:34
-msgid "Monthly bills - reports"
-msgstr "Месечни сметки - справки"
-
 #: templates/common/reports_bills.html:29
 msgid "Amount for collection"
 msgstr "Сума за събиране"
-
-#: templates/common/reports_bills.html:64
-#: templates/common/reports_other_bills.html:77
-#: templates/common/reports_other_bills.html:85
-#: templates/partials/reports/filtered_other_bill_type_multi.html:21
-#: templates/partials/reports/filtered_other_bill_type_single.html:17
-msgid "Total"
-msgstr "Общо сума"
-
-#: templates/common/reports_other_bills.html:12
-#: templates/houses/details_house.html:42
-msgid "Other bills - reports"
-msgstr "Други сметки - справки"
 
 #: templates/common/reports_other_bills.html:51
 #: templates/common/reports_other_bills.html:64
@@ -1185,13 +1241,6 @@ msgstr "Общо живущи ползващи асансьор"
 msgid "Current Balance"
 msgstr "Настоящо салдо"
 
-#: templates/houses/house_clients_list.html:44
-#: templates/partials/filter_buttons.html:21
-#: templates/partials/filter_buttons.html:33
-#: templates/partials/filter_buttons.html:46
-msgid "All"
-msgstr "Всички"
-
 #: templates/houses/house_clients_list.html:58
 #: templates/partials/filter_buttons.html:54
 msgid "Apply"
@@ -1245,11 +1294,8 @@ msgstr "Отмени"
 msgid "Due"
 msgstr "Дължими"
 
-#: templates/partials/filter_buttons.html:18
-msgid "Status"
-msgstr "Статус"
-
 #: templates/partials/filter_buttons.html:23
+#: templates/partials/reports/status_picker.html:17
 msgctxt "filter chips: plural, next to Неплатени/Всички"
 msgid "Paid"
 msgstr "Платени"
@@ -1320,19 +1366,25 @@ msgstr "Подпис:"
 msgid "No signature provided"
 msgstr "Няма подпис"
 
-#: templates/partials/reports/month_picker.html:3
-msgid "Months"
-msgstr "Месеци"
+#: templates/partials/reports/reports_bills_search_fields.html:14
+#: templates/partials/reports/reports_other_bills_search_fields.html:23
+msgid "Export to PDF"
+msgstr "Експорт в PDF"
 
-#: templates/partials/reports/reports_bills_search_fields.html:13
-#: templates/partials/reports/reports_other_bills_search_fields.html:22
-msgid "Save as PDF"
-msgstr "Запази в PDF"
+#: templates/partials/reports/reports_bills_search_fields.html:16
+#: templates/partials/reports/reports_other_bills_search_fields.html:28
+msgid "Export to Excel"
+msgstr "Експорт в Excel"
 
-#: templates/partials/reports/reports_clients_data.html:7
-#: templates/partials/reports/table_headers.html:7
-msgid "Monthly bill, €"
-msgstr "Месечна сметка, €"
+#: templates/partials/reports/reports_bills_search_fields.html:19
+#: templates/partials/reports/reports_other_bills_search_fields.html:23
+msgid "Actions"
+msgstr "Действия"
+
+#: templates/partials/reports/reports_bills_search_fields.html:21
+#: templates/partials/reports/reports_other_bills_search_fields.html:32
+msgid "Apply filters"
+msgstr "Приложи филтрите"
 
 #: templates/partials/signature-pad.html:7
 msgid "Reset signature"

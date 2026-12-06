@@ -1,9 +1,13 @@
 import re
 from decimal import Decimal
+from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from openpyxl import load_workbook
+
+from house_manager.house_bills.helpers.report_export import XLSX_CONTENT_TYPE
 
 from house_manager.clients.models import Client
 from house_manager.client_bills.models import ClientMonthlyBill, ClientOtherBill
@@ -589,7 +593,7 @@ class ReportsMultiMonthTests(TestCase):
             "reports_bills", kwargs={"house_pk": self.house.pk}),
             {"month": ["01", "02"], "year": "2026"})
 
-        self.assertContains(response, "Paid")
+        self.assertContains(response, "<th>Paid</th>")
         self.assertNotContains(response, "Signature")
         rows_by_client = {row.client.pk: row for row in response.context["clients_bills"]}
         self.assertFalse(rows_by_client[self.client_a.pk].is_paid)
@@ -604,7 +608,10 @@ class ReportsMultiMonthTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Signature")
-        self.assertNotContains(response, "Paid")
+        # The Paid *column* is absent (the "Paid" status chip legitimately
+        # labels the filter, so match the table cell/header only).
+        self.assertNotContains(response, "<th>Paid</th>")
+        self.assertNotContains(response, 'data-label="Paid"')
         # Months render as numbers, also for a single selection.
         self.assertContains(response, "01")
 
@@ -688,6 +695,266 @@ class ReportsMultiMonthTests(TestCase):
         # comment leads (left-aligned as the first column).
         self.assertNotContains(response, "Full name")
         self.assertContains(response, "<th>Comment</th>")
+
+    # --- status filter (All / Unpaid / Paid) ---------------------------------
+
+    def test_monthly_report_filters_rows_by_status(self):
+        self.client.force_login(self.owner)
+        url = reverse("reports_bills", kwargs={"house_pk": self.house.pk})
+
+        unpaid = self.client.get(
+            url, {"month": ["01"], "year": "2026", "is_paid": "False"})
+
+        # January has one bill and it is unpaid (client A).
+        self.assertEqual(
+            [row.client for row in unpaid.context["clients_bills"]],
+            [self.client_a])
+        self.assertEqual(unpaid.context["clients_bills_total_amount"], Decimal("100.00"))
+        self.assertEqual(unpaid.context["unpaid_bills"], Decimal("10.00"))
+        self.assertEqual(unpaid.context["amount_for_collection"], Decimal("110.00"))
+
+        paid = self.client.get(
+            url, {"month": ["01"], "year": "2026", "is_paid": "True"})
+
+        # No January bill is paid: empty table, zeroed totals, but the
+        # details card still names the selected scope (Month/Year).
+        self.assertEqual(list(paid.context["clients_bills"]), [])
+        self.assertEqual(paid.context["clients_bills_total_amount"], Decimal("0.00"))
+        self.assertIsNotNone(paid.context["bill"])
+        self.assertContains(paid, "01")
+
+    def test_monthly_report_multi_month_filters_before_summing(self):
+        self.client.force_login(self.owner)
+        url = reverse("reports_bills", kwargs={"house_pk": self.house.pk})
+
+        paid = self.client.get(
+            url, {"month": ["01", "02"], "year": "2026", "is_paid": "True"})
+
+        # Only the paid months sum per client: A 110 (Feb), B 50 (Feb).
+        rows = {row.client.pk: row for row in paid.context["clients_bills"]}
+        self.assertEqual(rows[self.client_a.pk].total_amount, Decimal("110.00"))
+        self.assertEqual(rows[self.client_b.pk].total_amount, Decimal("50.00"))
+        self.assertEqual(paid.context["clients_bills_total_amount"], Decimal("160.00"))
+        self.assertEqual(paid.context["unpaid_bills"], Decimal("0.00"))
+
+        unpaid = self.client.get(
+            url, {"month": ["01", "02"], "year": "2026", "is_paid": "False"})
+
+        rows = {row.client.pk: row for row in unpaid.context["clients_bills"]}
+        self.assertEqual(list(rows), [self.client_a.pk])
+        self.assertEqual(rows[self.client_a.pk].total_amount, Decimal("100.00"))
+        self.assertEqual(unpaid.context["amount_for_collection"], Decimal("110.00"))
+
+    def test_monthly_report_status_chip_persists_selection(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("reports_bills", kwargs={"house_pk": self.house.pk}),
+            {"month": ["01"], "year": "2026", "is_paid": "False"})
+
+        html = response.content.decode()
+        self.assertTrue(re.search(
+            r'name="is_paid" value="False"\s+checked', html))
+        self.assertFalse(re.search(
+            r'name="is_paid" value="True"\s+checked', html))
+
+    def test_other_bills_report_filters_rows_by_status(self):
+        ClientOtherBill.objects.create(
+            month="02", year="2026", comment="Roof fund",
+            total_amount=Decimal("30.00"), is_paid=True,
+            house=self.house, client=self.client_a, user=self.owner)
+        ClientOtherBill.objects.create(
+            month="02", year="2026", comment="Roof fund",
+            total_amount=Decimal("20.00"), is_paid=False,
+            house=self.house, client=self.client_b, user=self.owner)
+
+        self.client.force_login(self.owner)
+        url = reverse("reports_other_bills", kwargs={"house_pk": self.house.pk})
+        base = {"month": ["02"], "year": "2026",
+                "type_of_bill": "Bill for all clients"}
+
+        unpaid = self.client.get(url, dict(base, is_paid="False"))
+        self.assertEqual(
+            [row.client for row in unpaid.context["clients_bills"]],
+            [self.client_b])
+        self.assertEqual(unpaid.context["clients_bills_total_amount"], Decimal("20.00"))
+
+        paid = self.client.get(url, dict(base, is_paid="True"))
+        self.assertEqual(
+            [row.client for row in paid.context["clients_bills"]],
+            [self.client_a])
+        self.assertEqual(paid.context["clients_bills_total_amount"], Decimal("30.00"))
+
+    def test_other_bills_single_report_filters_rows_by_status(self):
+        HouseOtherBill.objects.create(
+            month="01", year="2026", comment="Elevator repair",
+            total_amount=Decimal("40.00"), type_of_bill="Single bill",
+            is_paid=True, house=self.house, user=self.owner)
+        HouseOtherBill.objects.create(
+            month="02", year="2026", comment="Elevator repair",
+            total_amount=Decimal("50.00"), type_of_bill="Single bill",
+            is_paid=False, house=self.house, user=self.owner)
+
+        self.client.force_login(self.owner)
+        url = reverse("reports_other_bills", kwargs={"house_pk": self.house.pk})
+        base = {"type_of_bill": "Single bill"}
+
+        paid = self.client.get(url, dict(
+            base, month=["01", "02"], year="2026", is_paid="True"))
+        self.assertEqual(
+            [bill.total_amount for bill in paid.context["single_bills"]],
+            [Decimal("40.00")])
+        self.assertEqual(paid.context["calculated_total_amount"], Decimal("40.00"))
+
+        # A filter that matches nothing empties the table but keeps the
+        # details card's scope (and its total reads 0.00, not "None").
+        empty = self.client.get(url, dict(
+            base, month=["01"], year="2026", is_paid="False"))
+        self.assertEqual(list(empty.context["single_bills"]), [])
+        self.assertEqual(empty.context["calculated_total_amount"], Decimal("0.00"))
+        self.assertIsNotNone(empty.context["single_bills_for_card"].first())
+
+    # --- Excel export --------------------------------------------------------
+
+    def _sheet_table(self, response, first_header):
+        """The sheet rows below the header starting with ``first_header``
+        (data rows + the bold Total row)."""
+        workbook = load_workbook(BytesIO(response.content))
+        rows = [list(row) for row in workbook.active.values]
+        header_index = next(
+            index for index, row in enumerate(rows)
+            if row and row[0] == first_header)
+        return rows[header_index + 1:]
+
+    def test_monthly_export_uses_the_current_filters(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("export_reports_bills", kwargs={"house_pk": self.house.pk}),
+            {"month": ["01", "02"], "year": "2026", "is_paid": "True"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], XLSX_CONTENT_TYPE)
+        self.assertIn("attachment;", response["Content-Disposition"])
+        self.assertIn(
+            "monthly-bills-report-2026-01-02.xlsx",
+            response["Content-Disposition"])
+
+        table = self._sheet_table(response, "Family Name")
+        data = {row[0]: row for row in table if row[0] != "Total"}
+        # Only the paid months are summed: Ivanov 110 (Feb), Petrov 50.
+        self.assertEqual(data["Ivanov"][4], 110.0)
+        self.assertEqual(data["Petrov"][4], 50.0)
+        self.assertEqual(data["Ivanov"][5], "Yes")
+
+        total = next(row for row in table if row[0] == "Total")
+        self.assertEqual(total[3], 160.0)
+        self.assertEqual(total[4], 160.0)
+
+    def test_monthly_export_unpaid_filter(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("export_reports_bills", kwargs={"house_pk": self.house.pk}),
+            {"month": ["01", "02"], "year": "2026", "is_paid": "False"})
+
+        table = self._sheet_table(response, "Family Name")
+        data = [row for row in table if row[0] != "Total"]
+        # One unpaid bill only (Ivanov's January); Petrov's paid month is out.
+        self.assertEqual([row[0] for row in data], ["Ivanov"])
+        self.assertEqual(data[0][2], 10.0)
+        self.assertEqual(data[0][3], 100.0)
+        self.assertEqual(data[0][5], "No")
+
+    def test_other_bills_export_per_client(self):
+        ClientOtherBill.objects.create(
+            month="02", year="2026", comment="Roof fund",
+            total_amount=Decimal("30.00"), is_paid=True,
+            house=self.house, client=self.client_a, user=self.owner)
+        ClientOtherBill.objects.create(
+            month="02", year="2026", comment="Roof fund",
+            total_amount=Decimal("20.00"), is_paid=False,
+            house=self.house, client=self.client_b, user=self.owner)
+
+        self.client.force_login(self.owner)
+        response = self.client.get(
+            reverse("export_reports_other_bills",
+                    kwargs={"house_pk": self.house.pk}),
+            {"month": ["02"], "year": "2026",
+             "type_of_bill": "Bill for all clients", "is_paid": "False"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], XLSX_CONTENT_TYPE)
+
+        table = self._sheet_table(response, "Family Name")
+        data = [row for row in table if row[0] != "Total"]
+        self.assertEqual([row[0] for row in data], ["Petrov"])
+        self.assertEqual(data[0][2], 20.0)
+        self.assertEqual(data[0][3], "No")
+
+        total = next(row for row in table if row[0] == "Total")
+        self.assertEqual(total[2], 20.0)
+
+    def test_other_bills_export_single_bill(self):
+        HouseOtherBill.objects.create(
+            month="01", year="2026", comment="Elevator repair",
+            total_amount=Decimal("40.00"), type_of_bill="Single bill",
+            is_paid=True, house=self.house, user=self.owner)
+        HouseOtherBill.objects.create(
+            month="02", year="2026", comment="Elevator repair",
+            total_amount=Decimal("50.00"), type_of_bill="Single bill",
+            is_paid=False, house=self.house, user=self.owner)
+
+        self.client.force_login(self.owner)
+        response = self.client.get(
+            reverse("export_reports_other_bills",
+                    kwargs={"house_pk": self.house.pk}),
+            {"month": ["01", "02"], "year": "2026",
+             "type_of_bill": "Single bill", "is_paid": "True"})
+
+        table = self._sheet_table(response, "Comment")
+        data = [row for row in table if row[0] != "Total"]
+        self.assertEqual([row[0] for row in data], ["Elevator repair"])
+        self.assertEqual(data[0][1], 40.0)
+        self.assertEqual(data[0][2], "Yes")
+
+        total = next(row for row in table if row[0] == "Total")
+        self.assertEqual(total[1], 40.0)
+
+    def test_report_pages_link_the_excel_export(self):
+        self.client.force_login(self.owner)
+
+        monthly = self.client.get(
+            reverse("reports_bills", kwargs={"house_pk": self.house.pk}))
+        self.assertContains(monthly, reverse(
+            "export_reports_bills", kwargs={"house_pk": self.house.pk}))
+
+        other = self.client.get(
+            reverse("reports_other_bills", kwargs={"house_pk": self.house.pk}))
+        self.assertContains(other, reverse(
+            "export_reports_other_bills", kwargs={"house_pk": self.house.pk}))
+
+    def test_report_action_row_matches_filter_group_design(self):
+        """The buttons sit in a chip-group fieldset with a legend, like
+        Months/Year/Status, and the icon-only search has an accessible name."""
+        self.client.force_login(self.owner)
+
+        for name in ("reports_bills", "reports_other_bills"):
+            response = self.client.get(reverse(
+                name, kwargs={"house_pk": self.house.pk}))
+            self.assertContains(response, "chip-group--actions")
+            self.assertContains(response, 'aria-label="Apply filters"')
+
+    def test_exports_blocked_for_other_user(self):
+        attacker = UserModel.objects.create_user(
+            email="attacker2@test.bg", password="StrongPass123!")
+        self.client.force_login(attacker)
+
+        for name in ("export_reports_bills", "export_reports_other_bills"):
+            response = self.client.get(reverse(
+                name, kwargs={"house_pk": self.house.pk}),
+                {"month": ["01"], "year": "2026"})
+            self.assertEqual(response.status_code, 404)
 
     def test_reports_blocked_for_other_user(self):
         attacker = UserModel.objects.create_user(

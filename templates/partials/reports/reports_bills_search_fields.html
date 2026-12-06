@@ -8,8 +8,18 @@
 <form class="search_by_month_and_year" method="get">
     {% include "partials/reports/month_picker.html" %}
     {% include "partials/reports/year_picker.html" %}
-    <div class="action-buttons-reports">
-        <button class="search-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
-        <button type="button" id="generatePdf" class="save-btn">{% trans "Save as PDF" %}</button>
-    </div>
+    {% include "partials/reports/status_picker.html" %}
+    {% comment %}The action row is the fourth fieldset so it carries the same
+    caption rhythm as Months/Year/Status. "Actions" names the group; the
+    icon-only search button still needs its own accessible name.{% endcomment %}
+    <fieldset class="chip-group chip-group--actions">
+        <legend class="chip-group__legend">{% trans "Actions" %}</legend>
+        <div class="action-buttons-reports">
+            <button class="search-btn" type="submit"
+                    aria-label="{% trans 'Apply filters' %}"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button type="button" id="generatePdf" class="save-btn">{% trans "Export to PDF" %}</button>
+            <button class="excel-btn" type="submit"
+                    formaction="{% url 'export_reports_bills' house_pk=current_house.pk %}">{% trans "Export to Excel" %}</button>
+        </div>
+    </fieldset>
 </form>

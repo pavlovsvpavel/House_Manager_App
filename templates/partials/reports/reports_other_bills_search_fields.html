@@ -8,17 +8,29 @@
 <form class="search_by_month_and_year" method="get">
     {% include "partials/reports/month_picker.html" %}
     {% include "partials/reports/year_picker.html" %}
+    {% include "partials/reports/status_picker.html" %}
 
-    <div class="action-buttons-reports">
-        <label for="type_of_bill">
-        <select name="type_of_bill" placeholder="Type of bill" id="type_of_bill">
-            <option value="" {% if not selected_type_of_bill %}selected{% endif %} disabled>{% trans "Type of bill" %}</option>
-            {% for choice in TypeOfBillChoices.choices %}
-                <option value="{{ choice.0 }}" {% if choice.0 == selected_type_of_bill %}selected{% endif %}>{{ choice.1 }}</option>
-            {% endfor %}
-        </select>
-    </label>
-        <button class="search-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
-        <button type="button" id="generatePdf" class="save-btn">{% trans "Save as PDF" %}</button>
-    </div>
+    {% comment %}The action row is the fourth fieldset so it carries the same
+    caption rhythm as Months/Year/Status. "Actions" names the group; the
+    icon-only search button still needs its own accessible name.{% endcomment %}
+    <fieldset class="chip-group chip-group--actions">
+        <legend class="chip-group__legend">{% trans "Actions" %}</legend>
+        <div class="action-buttons-reports">
+            <label for="type_of_bill">
+                <select name="type_of_bill" placeholder="Type of bill" id="type_of_bill">
+                    <option value="" {% if not selected_type_of_bill %}selected{% endif %} disabled>{% trans "Type of bill" %}</option>
+                    {% for choice in TypeOfBillChoices.choices %}
+                        <option value="{{ choice.0 }}" {% if choice.0 == selected_type_of_bill %}selected{% endif %}>{{ choice.1 }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button class="search-btn" type="submit"
+                    aria-label="{% trans 'Apply filters' %}"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button type="button" id="generatePdf" class="save-btn">{% trans "Export to PDF" %}</button>
+            {% comment %}GET-form submit to the export URL: the filters travel
+            along, so the sheet matches the current chips - no JavaScript.{% endcomment %}
+            <button class="excel-btn" type="submit"
+                    formaction="{% url 'export_reports_other_bills' house_pk=current_house.pk %}">{% trans "Export to Excel" %}</button>
+        </div>
+    </fieldset>
 </form>

@@ -26,6 +26,10 @@ from house_manager.house_bills.forms import (
     HouseOtherBillForm, HouseFixedBillForm
 )
 from house_manager.house_bills.helpers.filter_bills_by_payment_status import filter_bills_by_payment_status
+from house_manager.house_bills.helpers.report_export import (
+    monthly_report_response,
+    other_bills_report_response,
+)
 from house_manager.house_bills.models import HouseMonthlyBill, HouseOtherBill, TypeOfBillChoices
 from house_manager.houses.mixins import GetHouseAndUserMixin, HouseOwnershipMixin
 from house_manager.houses.models import House, HouseCalculationsOptions
@@ -479,6 +483,9 @@ class ReportMonthlyBillView(HouseOwnershipMixin, views.DetailView):
         # per selection. An empty list (nothing selected) matches no bills.
         selected_months = [month for month in self.request.GET.getlist("month") if month]
         selected_year = self.request.GET.get("year")
+        selected_is_paid = self.request.GET.get("is_paid")
+        if selected_is_paid not in ("True", "False"):
+            selected_is_paid = ""
 
         context["MonthChoices"] = MonthChoices
         context["YearChoices"] = YearChoices.previous_and_next_years()
@@ -488,6 +495,7 @@ class ReportMonthlyBillView(HouseOwnershipMixin, views.DetailView):
         # Re-render the search form with the picked search preserved.
         context["selected_months"] = selected_months
         context["selected_year"] = selected_year
+        context["selected_is_paid"] = selected_is_paid
 
         # The details card lists the selected months as numbers ("01, 02, 03").
         context["selected_months_display"] = ", ".join(selected_months)
@@ -496,16 +504,21 @@ class ReportMonthlyBillView(HouseOwnershipMixin, views.DetailView):
         # month's bill for the client is paid).
         context["is_multi_month"] = len(selected_months) > 1
 
+        # The scope query: selected months/year. The optional status filter
+        # narrows the rows, the table foot and the details card totals; the
+        # card's Month/Year still render when the filter matches no bill
+        # (context["bill"] comes from the unfiltered scope).
+        base_bills = current_house.client_house_monthly_bills.filter(
+            month__in=selected_months, year=selected_year)
+        visible_bills = filter_bills_by_payment_status(
+            base_bills, selected_is_paid, None)
+
         # One query for the whole table: select_related joins the client that
         # the row templates read on every row (family_name/apartment) and the
-        # multi-month grouping reads per bill. The first row doubles as
-        # context["bill"], whose year is all the details card displays
-        # (list() keeps the model ordering, so [0] is the old .first()).
-        month_bills = list(current_house.client_house_monthly_bills
-                           .filter(month__in=selected_months, year=selected_year)
-                           .select_related("client"))
+        # multi-month grouping reads per bill.
+        month_bills = list(visible_bills.select_related("client"))
 
-        context["bill"] = month_bills[0] if month_bills else None
+        context["bill"] = base_bills.first()
 
         if context["is_multi_month"]:
             clients_bills = summarize_bills_per_client(month_bills)
@@ -515,16 +528,14 @@ class ReportMonthlyBillView(HouseOwnershipMixin, views.DetailView):
         context["clients_bills"] = clients_bills
 
         clients_bills_total_amount = (
-            current_house.client_house_monthly_bills
-            .filter(month__in=selected_months, year=selected_year)
+            visible_bills
             .aggregate(total_amount=Coalesce(Sum("total_amount"), Value(Decimal("0.00"))))["total_amount"]
         )
 
         context["clients_bills_total_amount"] = clients_bills_total_amount
 
         unpaid_bills = (
-            current_house.client_house_monthly_bills
-            .filter(month__in=selected_months, year=selected_year)
+            visible_bills
             .aggregate(amount_old_debts=Coalesce(Sum("amount_old_debts"), Value(Decimal("0.00"))))["amount_old_debts"]
         )
 
@@ -550,6 +561,9 @@ class ReportOtherBillView(HouseOwnershipMixin, views.DetailView):
         selected_months = [month for month in self.request.GET.getlist("month") if month]
         selected_year = self.request.GET.get("year")
         selected_type_of_bill = self.request.GET.get("type_of_bill")
+        selected_is_paid = self.request.GET.get("is_paid")
+        if selected_is_paid not in ("True", "False"):
+            selected_is_paid = ""
 
         context["MonthChoices"] = MonthChoices
         context["YearChoices"] = YearChoices.previous_and_next_years()
@@ -561,6 +575,7 @@ class ReportOtherBillView(HouseOwnershipMixin, views.DetailView):
         context["selected_months"] = selected_months
         context["selected_year"] = selected_year
         context["selected_type_of_bill"] = selected_type_of_bill
+        context["selected_is_paid"] = selected_is_paid
 
         # The details card lists the selected months as numbers ("01, 02, 03").
         context["selected_months_display"] = ", ".join(selected_months)
@@ -569,12 +584,16 @@ class ReportOtherBillView(HouseOwnershipMixin, views.DetailView):
         context["is_multi_month"] = len(selected_months) > 1
 
         if selected_type_of_bill == "Bill for all clients":
+            # The optional status filter narrows the rows and the table foot.
+            visible_bills = filter_bills_by_payment_status(
+                current_house.client_house_other_bills
+                .filter(month__in=selected_months, year=selected_year),
+                selected_is_paid, None)
+
             # select_related joins the client the row templates read on every
             # row (and the multi-month grouping reads per bill) — one query
             # for the whole table instead of one per row.
-            clients_bills = (current_house.client_house_other_bills
-                             .filter(month__in=selected_months, year=selected_year)
-                             .select_related("client"))
+            clients_bills = visible_bills.select_related("client")
 
             if context["is_multi_month"]:
                 clients_bills = summarize_bills_per_client(clients_bills)
@@ -582,8 +601,7 @@ class ReportOtherBillView(HouseOwnershipMixin, views.DetailView):
             context["clients_bills"] = clients_bills
 
             clients_bills_total_amount = (
-                current_house.client_house_other_bills
-                .filter(month__in=selected_months, year=selected_year)
+                visible_bills
                 .aggregate(total_amount=Coalesce(Sum("total_amount"), Value(Decimal("0.00"))))["total_amount"]
             )
 
@@ -597,20 +615,48 @@ class ReportOtherBillView(HouseOwnershipMixin, views.DetailView):
         else:
             context.pop("clients_bills", None)
 
-            single_bills = (
+            single_bills = filter_bills_by_payment_status(
                 current_house.house_other_bills
                 .filter(month__in=selected_months,
                         year=selected_year,
-                        type_of_bill=selected_type_of_bill)
-            )
+                        type_of_bill=selected_type_of_bill),
+                selected_is_paid, None)
+
+            if not single_bills.exists():
+                # An "Unpaid" filter can empty the single-bill report; the
+                # details card should still name the selected scope, so fall
+                # back to the unfiltered bills (the table stays empty).
+                single_bills_for_card = current_house.house_other_bills.filter(
+                    month__in=selected_months,
+                    year=selected_year,
+                    type_of_bill=selected_type_of_bill)
+            else:
+                single_bills_for_card = single_bills
 
             calculated_total_amount = single_bills.aggregate(
-                total_amount=Sum("total_amount"))["total_amount"]
+                total_amount=Coalesce(Sum("total_amount"), Value(Decimal("0.00"))))["total_amount"]
 
             context["single_bills"] = single_bills
+            context["single_bills_for_card"] = single_bills_for_card
             context["calculated_total_amount"] = calculated_total_amount
 
         return context
+
+
+class ReportMonthlyBillExportView(ReportMonthlyBillView):
+    """Excel export of the monthly report. It subclasses the report view, so
+    the sheet is built from the same context (identical filters, rows and
+    totals); no template is rendered."""
+
+    def render_to_response(self, context, **response_kwargs):
+        return monthly_report_response(context)
+
+
+class ReportOtherBillExportView(ReportOtherBillView):
+    """Excel export of the other-bills report — same context as the page."""
+
+    def render_to_response(self, context, **response_kwargs):
+        return other_bills_report_response(context)
 
 
 def summarize_bills_per_client(bills):

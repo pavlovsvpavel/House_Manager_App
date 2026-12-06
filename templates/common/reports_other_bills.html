@@ -15,9 +15,9 @@
                     <div class="details-wrapper">
                         {% include "partials/reports/reports_house_details.html" %}
                         <div class="details-for-house-bill">
-                            {% if single_bills %}
+                            {% if single_bills_for_card %}
                                 {% include "partials/reports/filtered_other_bill_type_single.html" %}
-                            {% elif clients_bills %}
+                            {% elif bill %}
                                 {% include "partials/reports/filtered_other_bill_type_multi.html" %}
                             {% endif %}
                         </div>
