@@ -16,12 +16,12 @@ It is designed to simplify every aspect of the process, allowing you to focus on
 ---
 :arrow_forward: **Home page**
 
-![home_page](https://github.com/user-attachments/assets/490e0157-ab56-48b4-a361-6ca2335c7670)
+![home_page](https://github.com/user-attachments/assets/5ca2a343-c606-4caf-912a-d0aa88a33a1e)
 
 ---
 :arrow_forward: **Login/Registration pages**
 
-| ![login_page](https://github.com/user-attachments/assets/cab82b87-ae50-4be9-a4c6-dc46dd81a2aa) | ![register_page](https://github.com/user-attachments/assets/0056a541-8901-4b59-a3fc-e1102b1b5b8e) |
+| ![login_page](https://github.com/user-attachments/assets/05ffbd08-92b0-46fe-be0a-b0f853cd42ea) | ![register_page](https://github.com/user-attachments/assets/590c0037-96d3-4aa6-b4cc-d63c6b3d6b48) |
 |-------------------------|-------------------------|
 
 ---
@@ -31,14 +31,14 @@ It is designed to simplify every aspect of the process, allowing you to focus on
 
 &nbsp;&nbsp;&nbsp; :arrow_right: Administration panel - Django default administartion panel with added custom searches, filters and exports.
 
-![loggedin_user_nav](https://github.com/user-attachments/assets/0e8b4251-4481-4fc4-9749-d3bf28e44303)
+![loggedin_user_nav](https://github.com/user-attachments/assets/aef28308-a0c6-4f5b-a8f4-b3619da6db2c)
 
 ---
 :arrow_forward: **Dashboard page**
 
 &nbsp;&nbsp;&nbsp; :arrow_right: List of all user's houses
 
-![Dashboard](https://github.com/user-attachments/assets/dc4bd88e-c24e-4d6e-acaf-7067336d106d)
+![Dashboard](https://github.com/user-attachments/assets/ad2ae623-343d-4658-90bb-946fd8191da5)
 
 ---
 :arrow_forward: **House details page**
@@ -53,16 +53,16 @@ It is designed to simplify every aspect of the process, allowing you to focus on
 
 &nbsp;&nbsp;&nbsp; :arrow_right: Generate reports in pdf format based on selected month and year
   
-![house_details](https://github.com/user-attachments/assets/1a2fb137-ecf4-4fe3-b997-b5d6d82cfb88)
+![house_details](https://github.com/user-attachments/assets/a6a902f5-da8f-4144-8d81-6f288e545df6)
 
 ---
 :arrow_forward: **Clients page**
 
 &nbsp;&nbsp;&nbsp; :arrow_right: List of all house's clients.
 
-&nbsp;&nbsp;&nbsp; :arrow_right: Filtering based on bills payment status and month.
+&nbsp;&nbsp;&nbsp; :arrow_right: Filtering based on floor and year.
 
-![clients_list](https://github.com/user-attachments/assets/a989b35b-cf47-44dc-9ed5-d2aad28478a1)
+![clients_list](https://github.com/user-attachments/assets/75cb1276-639a-4149-a674-46018c6c8a2d)
 
 ---
 :arrow_forward: **Client details page**
@@ -71,14 +71,14 @@ It is designed to simplify every aspect of the process, allowing you to focus on
 
 &nbsp;&nbsp;&nbsp; :arrow_right: Select bill type in order to make a payment or to check payment status.
 
-![client_details](https://github.com/user-attachments/assets/faa1150e-4548-45e5-b4ec-74fcd814cf32)
+![client_details](https://github.com/user-attachments/assets/746da36a-f893-4f60-8eb5-896b7d33806a)
 
 ---
 :arrow_forward: **Client's bills status**
 
 &nbsp;&nbsp;&nbsp; :arrow_right: Filtering by payment status and month.
 
-![client_bills](https://github.com/user-attachments/assets/888285fd-967a-4dab-b47a-44b039c28295)
+![client_bills](https://github.com/user-attachments/assets/ad6a4fb3-9434-4f2c-9b04-8f51b9a3f56b)
 
 ---
 :arrow_forward: **Payment forms**
@@ -87,22 +87,22 @@ It is designed to simplify every aspect of the process, allowing you to focus on
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :arrow_right: Signature required in order to mark the bill as paid.
 
-![payment_form](https://github.com/user-attachments/assets/ef84a2bf-b3d6-487b-893d-1901b4746c30)
+![payment_form](https://github.com/user-attachments/assets/64506504-e9ea-4a7f-a73a-25face3ab375)
 
 &nbsp;&nbsp;&nbsp; :arrow_right: Paid bills
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :arrow_right: The signature is visualized.
 
-![payment_form_paid](https://github.com/user-attachments/assets/d01efa2e-82a6-4322-a397-28c35aeee560)
+![payment_form_paid](https://github.com/user-attachments/assets/557aa6c2-4d96-4949-90b1-05380758c4b6)
 
 ---
 :arrow_forward: **Reports pages**
 
 &nbsp;&nbsp;&nbsp; :arrow_right: Filtering by month and year, and reports generation in pdf.
 
-![report_page](https://github.com/user-attachments/assets/0c5cf8c1-5ac0-4965-b500-6ff8a5b9480b)
+![report_page](https://github.com/user-attachments/assets/8fe612c3-801d-4bb0-9060-32f800d64e66)
 
 ---
 :arrow_forward: **About page**
 
-![about_page](https://github.com/user-attachments/assets/e2751432-e10d-4404-beb2-a1914faeb4cd)
+![about_page](https://github.com/user-attachments/assets/33766533-aaf7-4d97-92ad-5046fb70aa40)
